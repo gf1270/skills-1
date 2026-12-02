@@ -1,0 +1,35 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 校验 SKILL.md
+        run: python scripts/validate_skill.py
+
+      - name: 跑脚本自检
+        run: |
+          python scripts/check_post.py --selftest
+          python scripts/review.py --demo --out /tmp/review.md
+          head -5 /tmp/review.md
+
+      - name: 好稿必须通过
+        run: python scripts/check_post.py --platform xhs --file examples/demo-xhs.md
+
+      - name: 坏稿必须被拦
+        run: |
+          if python scripts/check_post.py --platform xhs --file examples/demo-bad.md; then
+            echo "::error::坏稿没有被拦住，检查 check_post.py"
+            exit 1
+          fi

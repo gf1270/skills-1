@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.local.md
+data/*.csv
+!data/.gitkeep
+
+# 本地工具 / 缓存 / 记忆，不随仓库发布
+.cache/
+.tools/
+.memsearch/
